@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta 1#f5f8ff">
+  <meta name="description" content="OrbitDesk is a tenant-isolated business workspace for customers, invoices, and team reports.">
+  <title>{% block title %}OrbitDesk{% endblock %}</title>
+  <link rel="icon" href="{% static 'orbit.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'orbit.css' %}">
+  <script src="{% static 'orbit.js' %}" defer></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to main content</a>
+<header class="top">
+  <div class="frame top-inner">
+    <a href="{% url 'home' %}" class="brand"><img src="{% static 'orbit.svg' %}" width="34" height="34" alt="">OrbitDesk</a>
+    <nav class="top-links" aria-label="Account">
+    {% if user.is_authenticated %}
+      <a class="quiet nav-link" href="{% url 'home' %}">Workspaces</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button subtle" type="submit">Sign out</button></form>
+    {% else %}
+      <a class="quiet nav-link" href="{% url 'login' %}">Sign in</a>
+      <a class="button solid" href="{% url 'register' %}">Create account</a>
+    {% endif %}
+    </nav>
+  </div>
+</header>
+<main id="main" class="frame main">
+  {% if messages %}<section aria-label="Notifications" class="notices">{% for message in messages %}<div class="notice {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}</section>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="frame footer"><span>OrbitDesk <span class="muted">/ Business workspace</span></span><span class="muted">A Django + DRF demo</span></footer>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ workspace.name }} · OrbitDesk{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Workspace navigation"><a href="{% url 'home' %}">Workspaces</a><span aria-hidden="true">/</span><span aria-current="page">{{ workspace.name }}</span></nav>
+<section class="hero dashboard-hero">
+  <div class="hero-copy">
+    <p class="kicker"><span></span> {{ member.get_role_display }} access</p>
+    <h1>{{ workspace.name }}</h1>
+    <p class="lede">Your customers, billing, and team reporting at a glance.</p>
+    <div class="actions">
+      {% if can_write %}<a class="button solid" href="{% url 'record-create' workspace.slug 'invoice' %}">New invoice <span aria-hidden="true">+</span></a>{% endif %}
+      {% if can_admin %}<a class="button subtle" href="{% url 'team' workspace.slug %}">Manage team</a>{% endif %}
+    </div>
+  </div>
+  {% include 'workspaces/hero_art.html' %}
+</section>
+<section class="metrics" aria-label="Workspace metrics">
+  <article class="metric"><span class="icon mint" aria-hidden="true">◉</span><p>Customer accounts</p><strong>{{ customer_count }}</strong></article>
+  <article class="metric"><span class="icon blue" aria-hidden="true">≡</span><p>Invoices</p><strong>{{ invoice_count }}</strong></article>
+  <article class="metric"><span class="icon mint" aria-hidden="true">↗</span><p>Paid invoices</p><strong>₹{{ paid|floatformat:2|intcomma }}</strong></article>
+  <article class="metric"><span class="icon peach" aria-hidden="true">◷</span><p>Awaiting payment</p><strong>₹{{ open_amount|floatformat:2|intcomma }}</strong></article>
+</section>
+<section class="panel table-panel section" id="invoices">
+  <div class="section-head"><div><p class="eyebrow">Billing</p><h2>Invoices</h2></div>{% if can_write %}<a class="button subtle" href="{% url 'record-create' workspace.slug 'invoice' %}">New invoice +</a>{% endif %}</div>
+  {% if invoices %}
+  <div class="table-scroll"><table><thead><tr><th scope="col">Reference</th><th scope="col">Customer</th><th scope="col">Due date</th><th scope="col">Amount</th><th scope="col">Status</th>{% if can_write %}<th scope="col">Actions</th>{% endif %}</tr></thead><tbody>
+  {% for invoice in invoices %}<tr>
+    <td><strong>{{ invoice.reference }}</strong></td><td>{{ invoice.customer.company }}</td><td>{{ invoice.due_on|date:"d M Y" }}</td><td class="amount">₹{{ invoice.amount|floatformat:2|intcomma }}</td><td><span class="badge {{ invoice.status }}">{{ invoice.get_status_display }}</span></td>
+    {% if can_write %}<td class="row-actions"><a href="{% url 'record-edit' workspace.slug 'invoice' invoice.pk %}">Edit</a>{% if can_admin %}<form class="inline" method="post" action="{% url 'record-delete' workspace.slug 'invoice' invoice.pk %}" data-confirm="Permanently delete this invoice?">{% csrf_token %}<button class="link-button danger" type="submit">Delete</button></form>{% endif %}</td>{% endif %}
+  </tr>{% endfor %}
+  </tbody></table></div>
+  {% if invoices.has_other_pages %}<nav class="pagination" aria-label="Invoice pages">{% if invoices.has_previous %}<a href="?invoice_page={{ invoices.previous_page_number }}&amp;customer_page={{ customers.number }}#invoices">← Previous</a>{% endif %}<span>Page {{ invoices.number }} of {{ invoices.paginator.num_pages }}</span>{% if invoices.has_next %}<a href="?invoice_page={{ invoices.next_page_number }}&amp;customer_page={{ customers.number }}#invoices">Next →</a>{% endif %}</nav>{% endif %}
+  {% else %}<div class="empty"><strong>No invoices yet</strong><p>Add a customer before creating the first invoice.</p></div>{% endif %}
+</section>
+<section class="panel table-panel section" id="customers">
+  <div class="section-head"><div><p class="eyebrow">Relationship management</p><h2>Customers</h2></div>{% if can_write %}<a class="button subtle" href="{% url 'record-create' workspace.slug 'customer' %}">New customer +</a>{% endif %}</div>
+  {% if customers %}
+  <div class="table-scroll"><table><thead><tr><th scope="col">Company</th><th scope="col">Contact</th><th scope="col">Email</th>{% if can_write %}<th scope="col">Actions</th>{% endif %}</tr></thead><tbody>
+  {% for customer in customers %}<tr>
+    <td><strong>{{ customer.company }}</strong></td><td>{{ customer.contact_name|default:"—" }}</td><td>{{ customer.email }}</td>
+    {% if can_write %}<td class="row-actions"><a href="{% url 'record-edit' workspace.slug 'customer' customer.pk %}">Edit</a>{% if can_admin %}<form class="inline" method="post" action="{% url 'record-delete' workspace.slug 'customer' customer.pk %}" data-confirm="Permanently delete this customer?">{% csrf_token %}<button class="link-button danger" type="submit">Delete</button></form>{% endif %}</td>{% endif %}
+  </tr>{% endfor %}
+  </tbody></table></div>
+  {% if customers.has_other_pages %}<nav class="pagination" aria-label="Customer pages">{% if customers.has_previous %}<a href="?customer_page={{ customers.previous_page_number }}&amp;invoice_page={{ invoices.number }}#customers">← Previous</a>{% endif %}<span>Page {{ customers.number }} of {{ customers.paginator.num_pages }}</span>{% if customers.has_next %}<a href="?customer_page={{ customers.next_page_number }}&amp;invoice_page={{ invoices.number }}#customers">Next →</a>{% endif %}</nav>{% endif %}
+  {% else %}<div class="empty"><strong>No customers yet</strong><p>Customer records added here are visible only to workspace members.</p></div>{% endif %}
+</section>
+<section class="panel table-panel section">
+  <div class="section-head"><div><p class="eyebrow">Celery reports</p><h2>Workspace snapshots</h2></div>{% if can_write %}<form method="post" action="{% url 'snapshot-create' workspace.slug %}">{% csrf_token %}<button type="submit" class="button subtle">Generate report</button></form>{% endif %}</div>
+  {% for snapshot in snapshots %}
+  <article class="snapshot"><div><strong>{{ snapshot.created_at|date:"d M Y, H:i" }}</strong><span class="badge {{ snapshot.state }}">{{ snapshot.get_state_display }}</span></div>
+  {% if snapshot.state == 'ready' %}<p>{{ snapshot.data.customers }} customer{{ snapshot.data.customers|pluralize }} · {% for key, item in snapshot.data.invoices.items %}{{ item.count }} {{ key }} (₹{{ item.total|floatformat:2|intcomma }}){% if not forloop.last %} · {% endif %}{% empty %}No invoices{% endfor %}</p>{% elif snapshot.state == 'queued' %}<p>Refresh this page after the worker has processed the report.</p>{% else %}<p>Queueing failed. Check Redis and the worker, then generate another report.</p>{% endif %}</article>
+  {% empty %}<div class="empty"><strong>No snapshots yet</strong><p>Generate a report to capture this workspace's current customer and invoice totals.</p></div>{% endfor %}
+  <p class="api-links"><a href="{% url 'customer-api-list' workspace.slug %}">Customer API</a><a href="{% url 'invoice-api-list' workspace.slug %}">Invoice API</a><a href="{% url 'snapshot-api-list' workspace.slug %}">Snapshot API</a></p>
+</section>
+{% endblock %}

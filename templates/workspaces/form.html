@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · OrbitDesk{% endblock %}
+{% block content %}
+<div class="form-layout">
+{% if workspace %}<a class="back" href="{% url 'dashboard' workspace.slug %}">← Back to {{ workspace.name }}</a>
+{% else %}<a class="back" href="{% url 'home' %}">← Back to workspaces</a>{% endif %}
+<div class="panel form-panel">
+  <p class="eyebrow">{% if workspace %}{{ workspace.name }}{% else %}Your account{% endif %}</p>
+  <h1 class="page-title">{{ title }}</h1><p class="muted">{{ hint }}</p>
+  <form method="post">{% csrf_token %}
+    {% include 'workspaces/fields.html' %}
+    <button class="button solid" type="submit">Save <span aria-hidden="true">→</span></button>
+  </form>
+</div>
+</div>
+{% endblock %}

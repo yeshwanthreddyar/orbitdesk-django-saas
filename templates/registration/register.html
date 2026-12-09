@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Create account · OrbitDesk{% endblock %}
+{% block content %}
+<section class="split">
+  <div class="split-side">
+    <p class="kicker"><span></span> Start your workspace</p>
+    <h1>Make work<br class="desktop"> easier to run.</h1>
+    <p class="lede">Create a personal account. You can run your own workspace or join a team once its owner adds you.</p>
+    {% include 'workspaces/hero_art.html' %}
+  </div>
+  <div class="panel form-panel">
+    <p class="eyebrow">Get started</p><h2>Create account</h2>
+    <p class="muted">New accounts have no access to existing workspaces.</p>
+    <form method="post">{% csrf_token %}
+      {% include 'workspaces/fields.html' %}
+      <button class="button solid wide" type="submit">Create account <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="form-foot">Already a member? <a href="{% url 'login' %}">Sign in</a></p>
+  </div>
+</section>
+{% endblock %}

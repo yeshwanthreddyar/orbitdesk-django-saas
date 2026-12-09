@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Your workspaces · OrbitDesk{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="kicker"><span></span> Workspace control center</p>
+    <h1>Room for every<br class="desktop"> business.</h1>
+    <p class="lede">Manage customers, invoices, and reports in one place. Each workspace keeps its records and team access separate.</p>
+    <a class="button solid" href="{% url 'workspace-create' %}">Create workspace <span aria-hidden="true">↗</span></a>
+  </div>
+  {% include 'workspaces/hero_art.html' %}
+</section>
+<section class="section">
+  <div class="section-head"><div><p class="eyebrow">Your account</p><h2>Workspaces</h2></div><span class="count">{{ memberships|length }} workspace{{ memberships|length|pluralize }}</span></div>
+  <div class="workspace-grid">
+    {% for membership in memberships %}
+      <a class="workspace-card" href="{% url 'dashboard' membership.workspace.slug %}">
+        <span class="mark mark-{{ forloop.counter0|divisibleby:2|yesno:'mint,peach' }}" aria-hidden="true">{{ membership.workspace.name|first|upper }}</span>
+        <span class="workspace-name"><strong>{{ membership.workspace.name }}</strong><small>{{ membership.get_role_display }} access</small></span>
+        <span class="card-arrow" aria-hidden="true">↗</span>
+      </a>
+    {% empty %}
+      <div class="empty panel"><strong>No workspaces yet</strong><p>Create your own workspace or ask an existing owner to add your username, <b>{{ user.username }}</b>.</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

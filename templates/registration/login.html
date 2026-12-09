@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sign in · OrbitDesk{% endblock %}
+{% block content %}
+<section class="split">
+  <div class="split-side">
+    <p class="kicker"><span></span> Business operations</p>
+    <h1>Everything in<br class="desktop"> its own orbit.</h1>
+    <p class="lede">One account for your teams. A separate workspace for every business.</p>
+    {% include 'workspaces/hero_art.html' %}
+  </div>
+  <div class="panel form-panel">
+    <p class="eyebrow">Welcome back</p><h2>Sign in</h2>
+    <p class="muted">Use your OrbitDesk username and password.</p>
+    <form method="post">{% csrf_token %}
+      {% include 'workspaces/fields.html' %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="button solid wide" type="submit">Sign in <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="form-foot">New here? <a href="{% url 'register' %}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

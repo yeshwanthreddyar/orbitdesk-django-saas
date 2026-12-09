@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Team · {{ workspace.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'dashboard' workspace.slug %}">← Back to {{ workspace.name }}</a>
+<div class="section-head"><div><p class="eyebrow">Workspace access</p><h1 class="page-title">Team and roles</h1></div></div>
+<section class="team-grid">
+<div class="panel table-panel"><h2>Members</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Actions</th></tr></thead><tbody>
+{% for target in team_members %}
+<tr><td>{{ target.user.username }}</td><td><span class="badge {{ target.role }}">{{ target.get_role_display }}</span></td><td>
+{% if target.role != 'owner' %}<form class="inline" method="post" action="{% url 'team-remove' workspace.slug target.pk %}" data-confirm="Remove this member’s workspace access?">{% csrf_token %}<button type="submit" class="link-button danger">Remove</button></form>{% else %}<span class="muted">—</span>{% endif %}
+</td></tr>
+{% endfor %}
+</tbody></table></div></div>
+<div class="panel form-panel"><h2>Grant access</h2><p class="muted">Editors can add and edit records. Viewers can only read. Only owners can remove records or manage access.</p>
+<form method="post">{% csrf_token %}{% include 'workspaces/fields.html' %}<button class="button solid" type="submit">Save access</button></form></div>
+</section>
+{% endblock %}
